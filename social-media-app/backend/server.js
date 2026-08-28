@@ -18,7 +18,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://social-media-9qre0prgh-skvijayasri.vercel.app",
+      "https://social-media-app-delta-virid.vercel.app",
     ],
     credentials: true,
   })

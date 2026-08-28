@@ -38,7 +38,7 @@ function Home() {
       setLoading(true);
 
       const response = await axios.get(
-        "http://localhost:5000/api/posts"
+        "https://social-media-app-0rlk.onrender.com/api/posts"
       );
 
       setPosts(
@@ -77,7 +77,7 @@ function Home() {
       setCreating(true);
 
       await axios.post(
-        "http://localhost:5000/api/posts",
+        "https://social-media-app-0rlk.onrender.com/api/posts",
         {
           content: content.trim(),
         },

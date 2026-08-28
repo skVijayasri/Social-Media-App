@@ -49,7 +49,7 @@ function Register() {
       setLoading(true);
 
       await axios.post(
-        "http://localhost:5000/api/auth/register",
+        "https://social-media-app-0rlk.onrender.com/api/auth/register",
         {
           name,
           email,

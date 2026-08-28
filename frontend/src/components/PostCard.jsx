@@ -43,7 +43,7 @@ function PostCard({ post, onRefresh }) {
       setLoading(true);
 
       await axios.put(
-        `http://localhost:5000/api/posts/${post._id}/like`,
+        `https://social-media-app-0rlk.onrender.com/api/posts/${post._id}/like`,
         {},
         {
           headers: {
@@ -81,7 +81,7 @@ function PostCard({ post, onRefresh }) {
       setLoading(true);
 
       await axios.post(
-        `http://localhost:5000/api/posts/${post._id}/comment`,
+        `https://social-media-app-0rlk.onrender.com/api/posts/${post._id}/comment`,
         {
           text: comment.trim(),
         },
@@ -118,7 +118,7 @@ function PostCard({ post, onRefresh }) {
 
     try {
       await axios.delete(
-        `http://localhost:5000/api/posts/${post._id}`,
+        `https://social-media-app-0rlk.onrender.com/api/posts/${post._id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

@@ -17,7 +17,7 @@ export function SocketProvider({ children }) {
       setOnlineUsers([]);
       return;
     }
-    const s = io('/', { auth: { token } });
+    const s = io(import.meta.env.VITE_SOCKET_URL || '/', { auth: { token } });
     s.on('onlineUsers', setOnlineUsers);
     setSocket(s);
     return () => {

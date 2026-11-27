@@ -1,32 +1,19 @@
-const express = require("express");
-
+const express = require('express');
 const {
-  getProfile,
+  searchUsers,
+  getUserProfile,
   updateProfile,
   toggleFollow,
-} = require("../controllers/userController");
-
-const {
-  protect,
-} = require("../middleware/authMiddleware");
+} = require('../controllers/userController');
+const { protect } = require('../middleware/authMiddleware');
+const upload = require('../middleware/uploadMiddleware');
 
 const router = express.Router();
 
-router.get(
-  "/:id",
-  getProfile
-);
-
-router.put(
-  "/profile/update",
-  protect,
-  updateProfile
-);
-
-router.put(
-  "/:id/follow",
-  protect,
-  toggleFollow
-);
+// NOTE: /search and /profile must be declared before /:id
+router.get('/search', protect, searchUsers);
+router.put('/profile', protect, upload.single('profileImage'), updateProfile);
+router.get('/:id', protect, getUserProfile);
+router.put('/:id/follow', protect, toggleFollow);
 
 module.exports = router;

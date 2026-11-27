@@ -1,163 +1,51 @@
-import React, {
-  useState,
-} from "react";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { errMsg } from '../api';
 
-import {
-  Link,
-  useNavigate,
-} from "react-router-dom";
-
-import axios from "axios";
-
-function Login() {
+export default function Login() {
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const [email, setEmail] =
-    useState("");
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const [password, setPassword] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-
-    if (!email || !password) {
-      alert(
-        "Please enter email and password."
-      );
-      return;
-    }
-
+    setError('');
+    setLoading(true);
     try {
-      setLoading(true);
-
-      const response =
-        await axios.post(
-          "https://social-media-app-0rlk.onrender.com/api/auth/login",
-          {
-            email,
-            password,
-          }
-        );
-
-      const data = response.data;
-
-      const token =
-        data.token ||
-        data.accessToken;
-
-      const user =
-        data.user ||
-        data.data?.user;
-
-      if (!token) {
-        alert(
-          "Login successful but token was not received."
-        );
-        return;
-      }
-
-      localStorage.setItem(
-        "token",
-        token
-      );
-
-      if (user) {
-        localStorage.setItem(
-          "user",
-          JSON.stringify(user)
-        );
-      }
-
-      navigate("/");
-      window.location.reload();
-
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        error.response?.data?.message ||
-          "Invalid email or password."
-      );
+      await login(form.email, form.password);
+      navigate('/');
+    } catch (err) {
+      setError(errMsg(err));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="auth-page">
-
-      <div className="auth-card">
-
-        <div className="auth-icon">
-          👋
-        </div>
-
-        <h1>
-          Welcome Back
-        </h1>
-
-        <p className="auth-subtitle">
-          Login to continue to SocialConnect
+    <div className="auth-wrap">
+      <form className="card auth-card" onSubmit={submit}>
+        <h1 className="auth-title">Log in to SocialConnect</h1>
+        {error && <p className="error">{error}</p>}
+        <label>
+          Email
+          <input type="email" name="email" value={form.email} onChange={onChange} required autoComplete="email" />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" value={form.password} onChange={onChange} required autoComplete="current-password" />
+        </label>
+        <button className="btn btn-primary btn-block" disabled={loading}>
+          {loading ? 'Logging in…' : 'Log in'}
+        </button>
+        <p className="muted center">
+          New here? <Link to="/register">Create an account</Link>
         </p>
-
-        <form
-          onSubmit={handleSubmit}
-          className="auth-form"
-        >
-
-          <label>
-            Email
-          </label>
-
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-          />
-
-          <label>
-            Password
-          </label>
-
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-          />
-
-          <button
-            type="submit"
-            className="primary-button full-width"
-            disabled={loading}
-          >
-            {loading
-              ? "Logging in..."
-              : "Login"}
-          </button>
-
-        </form>
-
-        <p className="auth-footer">
-          Don't have an account?{" "}
-          <Link to="/register">
-            Create Account
-          </Link>
-        </p>
-
-      </div>
-
-    </main>
+      </form>
+    </div>
   );
 }
-
-export default Login;

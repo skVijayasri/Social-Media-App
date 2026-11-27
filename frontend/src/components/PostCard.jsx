@@ -1,310 +1,118 @@
-import React, { useState } from "react";
-import axios from "axios";
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import api, { errMsg } from '../api';
+import { useAuth } from '../context/AuthContext';
+import timeAgo from '../utils/timeAgo';
+import Avatar from './Avatar';
 
-function PostCard({ post, onRefresh }) {
-  const [comment, setComment] = useState("");
-  const [loading, setLoading] = useState(false);
+export default function PostCard({ post, onDelete, onUpdate }) {
+  const { user } = useAuth();
+  const [showComments, setShowComments] = useState(false);
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const token = localStorage.getItem("token");
+  const liked = post.likes.includes(user._id);
+  const isOwner = post.user._id === user._id;
 
-  const user = JSON.parse(
-    localStorage.getItem("user") || "null"
-  );
-
-  const getUserId = () => {
-    return user?.id || user?._id;
-  };
-
-  const currentUserId = getUserId();
-
-  const isOwner =
-    currentUserId &&
-    (post.author?._id === currentUserId ||
-      post.author?.id === currentUserId);
-
-  const isLiked =
-    currentUserId &&
-    post.likes?.some((like) => {
-      const likeId =
-        typeof like === "object"
-          ? like._id
-          : like;
-
-      return likeId === currentUserId;
-    });
-
-  const handleLike = async () => {
-    if (!token) {
-      alert("Please login to like posts.");
-      return;
-    }
-
+  const toggleLike = async () => {
     try {
-      setLoading(true);
-
-      await axios.put(
-        `https://social-media-app-0rlk.onrender.com/api/posts/${post._id}/like`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      onRefresh();
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        error.response?.data?.message ||
-          "Unable to like this post."
-      );
-    } finally {
-      setLoading(false);
+      const { data } = await api.put(`/posts/${post._id}/like`);
+      onUpdate({ ...post, likes: data.likes });
+    } catch (err) {
+      alert(errMsg(err));
     }
   };
 
-  const handleComment = async (e) => {
+  const addComment = async (e) => {
     e.preventDefault();
-
-    if (!token) {
-      alert("Please login to comment.");
-      return;
-    }
-
-    if (!comment.trim()) {
-      return;
-    }
-
+    if (!comment.trim() || busy) return;
+    setBusy(true);
     try {
-      setLoading(true);
-
-      await axios.post(
-        `https://social-media-app-0rlk.onrender.com/api/posts/${post._id}/comment`,
-        {
-          text: comment.trim(),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setComment("");
-
-      onRefresh();
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        error.response?.data?.message ||
-          "Unable to add comment."
-      );
+      const { data } = await api.post(`/posts/${post._id}/comments`, { text: comment });
+      onUpdate(data);
+      setComment('');
+    } catch (err) {
+      alert(errMsg(err));
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
-  const handleDelete = async () => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this post?"
-    );
-
-    if (!confirmDelete) {
-      return;
-    }
-
+  const removeComment = async (commentId) => {
     try {
-      await axios.delete(
-        `https://social-media-app-0rlk.onrender.com/api/posts/${post._id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      onRefresh();
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        error.response?.data?.message ||
-          "Unable to delete post."
-      );
+      const { data } = await api.delete(`/posts/${post._id}/comments/${commentId}`);
+      onUpdate(data);
+    } catch (err) {
+      alert(errMsg(err));
     }
   };
 
-  const authorName =
-    post.author?.name || "User";
-
-  const firstLetter =
-    authorName.charAt(0).toUpperCase();
+  const removePost = async () => {
+    if (!window.confirm('Delete this post?')) return;
+    try {
+      await api.delete(`/posts/${post._id}`);
+      onDelete(post._id);
+    } catch (err) {
+      alert(errMsg(err));
+    }
+  };
 
   return (
-    <article className="post-card">
-
-      {/* POST HEADER */}
-      <div className="post-header">
-
-        <div className="post-avatar">
-          {firstLetter}
-        </div>
-
-        <div className="post-author">
-          <strong>{authorName}</strong>
-
-          <span>
-            {post.createdAt
-              ? new Date(
-                  post.createdAt
-                ).toLocaleString()
-              : ""}
-          </span>
-        </div>
-
-        {isOwner && (
-          <button
-            className="delete-button"
-            onClick={handleDelete}
-          >
-            🗑
-          </button>
-        )}
-      </div>
-
-      {/* POST CONTENT */}
-      <div className="post-content">
-        {post.content}
-      </div>
-
-      {/* POST IMAGE */}
-      {post.image && (
-        <img
-          src={post.image}
-          alt="Post"
-          className="post-image"
-        />
-      )}
-
-      {/* POST ACTIONS */}
-      <div className="post-actions">
-
-        <button
-          className={
-            isLiked
-              ? "action-btn liked"
-              : "action-btn"
-          }
-          onClick={handleLike}
-          disabled={loading}
-        >
-          {isLiked ? "❤️ Liked" : "🤍 Like"}
-
-          <span>
-            {post.likes?.length || 0}
-          </span>
-        </button>
-
-        <div className="comment-count">
-          💬 {post.comments?.length || 0}
-        </div>
-
-      </div>
-
-      {/* COMMENTS */}
-      <div className="comments-section">
-
-        <h4>
-          Comments
-        </h4>
-
-        {post.comments &&
-        post.comments.length > 0 ? (
-          <div className="comments-list">
-
-            {post.comments.map(
-              (commentItem, index) => {
-
-                const commentUser =
-                  commentItem.user?.name ||
-                  "User";
-
-                return (
-                  <div
-                    className="comment-item"
-                    key={
-                      commentItem._id ||
-                      index
-                    }
-                  >
-                    <div className="comment-avatar">
-                      {commentUser
-                        .charAt(0)
-                        .toUpperCase()}
-                    </div>
-
-                    <div className="comment-body">
-
-                      <strong>
-                        {commentUser}
-                      </strong>
-
-                      <p>
-                        {commentItem.text}
-                      </p>
-
-                    </div>
-                  </div>
-                );
-              }
-            )}
-
+    <article className="card post">
+      <header className="post-header">
+        <Link to={`/profile/${post.user._id}`} className="post-author">
+          <Avatar user={post.user} size={40} />
+          <div>
+            <strong>{post.user.username}</strong>
+            <span className="muted small">{timeAgo(post.createdAt)}</span>
           </div>
-        ) : (
-          <p className="no-comments">
-            No comments yet. Be the first to comment!
-          </p>
+        </Link>
+        {isOwner && (
+          <button className="btn btn-ghost btn-danger-text" onClick={removePost}>Delete</button>
         )}
+      </header>
 
-        {/* COMMENT FORM */}
-        {token ? (
-          <form
-            className="comment-form"
-            onSubmit={handleComment}
-          >
+      {post.text && <p className="post-text">{post.text}</p>}
+      {post.image && <img className="post-image" src={post.image} alt="Post" loading="lazy" />}
 
+      <footer className="post-actions">
+        <button className={`action ${liked ? 'liked' : ''}`} onClick={toggleLike} aria-pressed={liked}>
+          {liked ? '♥' : '♡'} {post.likes.length}
+        </button>
+        <button className="action" onClick={() => setShowComments((s) => !s)}>
+          Comments {post.comments.length}
+        </button>
+      </footer>
+
+      {showComments && (
+        <section className="comments">
+          {post.comments.length === 0 && <p className="muted small">No comments yet. Start the conversation.</p>}
+          {post.comments.map((c) => (
+            <div key={c._id} className="comment">
+              <Avatar user={c.user} size={28} />
+              <div className="comment-body">
+                <Link to={`/profile/${c.user._id}`}><strong>{c.user.username}</strong></Link>
+                <span className="muted small"> {timeAgo(c.createdAt)}</span>
+                <p>{c.text}</p>
+              </div>
+              {(c.user._id === user._id || isOwner) && (
+                <button className="btn btn-ghost btn-danger-text small" onClick={() => removeComment(c._id)}>
+                  Remove
+                </button>
+              )}
+            </div>
+          ))}
+          <form className="comment-form" onSubmit={addComment}>
             <input
-              type="text"
-              placeholder="Write a comment..."
               value={comment}
-              onChange={(e) =>
-                setComment(e.target.value)
-              }
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Write a comment"
+              maxLength={500}
             />
-
-            <button
-              type="submit"
-              disabled={
-                loading ||
-                !comment.trim()
-              }
-            >
-              Comment
-            </button>
-
+            <button className="btn btn-primary" disabled={!comment.trim() || busy}>Reply</button>
           </form>
-        ) : (
-          <p className="login-comment">
-            Login to comment on this post.
-          </p>
-        )}
-
-      </div>
+        </section>
+      )}
     </article>
   );
 }
-
-export default PostCard;

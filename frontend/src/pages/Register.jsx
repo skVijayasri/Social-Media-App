@@ -1,164 +1,57 @@
-import React, {
-  useState,
-} from "react";
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { errMsg } from '../api';
 
-import {
-  Link,
-  useNavigate,
-} from "react-router-dom";
-
-import axios from "axios";
-
-function Register() {
+export default function Register() {
+  const { register } = useAuth();
   const navigate = useNavigate();
+  const [form, setForm] = useState({ username: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const [name, setName] =
-    useState("");
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const [email, setEmail] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-
-    if (
-      !name ||
-      !email ||
-      !password
-    ) {
-      alert(
-        "Please fill all fields."
-      );
-      return;
-    }
-
-    if (password.length < 6) {
-      alert(
-        "Password must contain at least 6 characters."
-      );
-      return;
-    }
-
+    setError('');
+    setLoading(true);
     try {
-      setLoading(true);
-
-      await axios.post(
-        "https://social-media-app-0rlk.onrender.com/api/auth/register",
-        {
-          name,
-          email,
-          password,
-        }
-      );
-
-      alert(
-        "Account created successfully. Please login."
-      );
-
-      navigate("/login");
-
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        error.response?.data?.message ||
-          "Registration failed."
-      );
+      await register(form.username, form.email, form.password);
+      navigate('/');
+    } catch (err) {
+      setError(errMsg(err));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="auth-page">
-
-      <div className="auth-card">
-
-        <div className="auth-icon">
-          🚀
-        </div>
-
-        <h1>
-          Create Account
-        </h1>
-
-        <p className="auth-subtitle">
-          Join the SocialConnect community
+    <div className="auth-wrap">
+      <form className="card auth-card" onSubmit={submit}>
+        <h1 className="auth-title">Create your account</h1>
+        {error && <p className="error">{error}</p>}
+        <label>
+          Username
+          <input name="username" value={form.username} onChange={onChange} required minLength={3} maxLength={20} autoComplete="username" />
+          <span className="hint">3–20 characters: letters, numbers, underscores</span>
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" value={form.email} onChange={onChange} required autoComplete="email" />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" value={form.password} onChange={onChange} required minLength={6} autoComplete="new-password" />
+          <span className="hint">At least 6 characters</span>
+        </label>
+        <button className="btn btn-primary btn-block" disabled={loading}>
+          {loading ? 'Creating account…' : 'Create account'}
+        </button>
+        <p className="muted center">
+          Already have an account? <Link to="/login">Log in</Link>
         </p>
-
-        <form
-          onSubmit={handleSubmit}
-          className="auth-form"
-        >
-
-          <label>
-            Full Name
-          </label>
-
-          <input
-            type="text"
-            placeholder="Enter your full name"
-            value={name}
-            onChange={(e) =>
-              setName(e.target.value)
-            }
-          />
-
-          <label>
-            Email
-          </label>
-
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-          />
-
-          <label>
-            Password
-          </label>
-
-          <input
-            type="password"
-            placeholder="Create a password"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-          />
-
-          <button
-            type="submit"
-            className="primary-button full-width"
-            disabled={loading}
-          >
-            {loading
-              ? "Creating..."
-              : "Create Account"}
-          </button>
-
-        </form>
-
-        <p className="auth-footer">
-          Already have an account?{" "}
-          <Link to="/login">
-            Login
-          </Link>
-        </p>
-
-      </div>
-
-    </main>
+      </form>
+    </div>
   );
 }
-
-export default Register;

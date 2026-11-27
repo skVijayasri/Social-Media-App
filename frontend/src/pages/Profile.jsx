@@ -113,7 +113,8 @@ export default function Profile() {
       .then(([u, p]) => {
         if (cancelled) return;
         setProfile(u.data);
-        setPosts(p.data);
+        //setPosts(p.data);
+        setPosts(Array.isArray(p.data) ? p.data.filter((x) => x && x.user) : []);
       })
       .catch((err) => !cancelled && setError(errMsg(err)))
       .finally(() => !cancelled && setLoading(false));

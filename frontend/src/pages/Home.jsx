@@ -15,7 +15,7 @@ export default function Home() {
     setError('');
     api
       .get('/posts', { params: { scope } })
-      .then((res) => !cancelled && setPosts(Array.isArray(res.data) ? res.data : []))
+      .then((res) =>!cancelled &&setPosts(Array.isArray(res.data) ? res.data.filter((p) => p && p.user) : []))
       .catch((err) => !cancelled && setError(errMsg(err)))
       .finally(() => !cancelled && setLoading(false));
     return () => {

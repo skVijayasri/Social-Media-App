@@ -1,56 +1,71 @@
-# Social Media Application
+# SocialConnect – Social Media Application
 
-A full-stack social media web application built using React.js, Node.js, Express.js, and MongoDB. The application provides user authentication, profile management, and post-related functionality through a responsive web interface and RESTful backend APIs.
+A full-stack social media web application built using React.js, Node.js, Express.js, MongoDB and Socket.IO. The application provides user authentication, profile management, image uploads, post interactions and real-time chat through a responsive web interface and RESTful backend APIs.
 
 ## Features
 
-- User registration and login
-- Secure password hashing
-- JWT-based authentication
-- Protected routes
-- User profile management
-- Create and view posts
-- RESTful API integration
-- MongoDB database integration
-- Responsive React user interface
+* User registration and login
+* Secure password hashing
+* JWT-based authentication
+* Protected routes
+* User profile management (username, bio, profile photo upload)
+* Create, view and delete posts
+* Image upload for posts and chat messages
+* Like and unlike posts
+* Comment on posts and remove comments
+* Follow and unfollow users
+* Search for people and view suggestions
+* Home feed with "Everyone" and "Following" tabs
+* Real-time one-to-one chat with Socket.IO
+* Online status, typing indicator and unread message badges
+* RESTful API integration
+* MongoDB database integration
+* Responsive React user interface
 
 ## Technologies Used
 
 ### Frontend
 
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-- Vite
+* React.js
+* JavaScript
+* HTML5
+* CSS3
+* Vite
+* React Router
+* Axios
+* Socket.IO Client
 
 ### Backend
 
-- Node.js
-- Express.js
-- REST APIs
+* Node.js
+* Express.js
+* REST APIs
+* Socket.IO
+* Multer (file uploads)
 
 ### Database
 
-- MongoDB
-- Mongoose
+* MongoDB
+* Mongoose
 
 ### Authentication & Security
 
-- JSON Web Token (JWT)
-- bcryptjs
-- Protected routes
+* JSON Web Token (JWT)
+* bcryptjs
+* Protected routes
+* File type and size validation for uploads
 
 ### Tools
 
-- Git
-- GitHub
-- VS Code
-- npm
+* Git
+* GitHub
+* VS Code
+* npm
+* Vercel (frontend hosting)
+* Render (backend hosting)
 
 ## Project Structure
 
-```text
 social-media-app/
 │
 ├── frontend/
@@ -60,20 +75,29 @@ social-media-app/
 │   │
 │   ├── src/
 │   │   ├── assets/
-│   │   │   ├── hero.png
-│   │   │   ├── react.svg
-│   │   │   └── vite.svg
 │   │   │
 │   │   ├── components/
+│   │   │   ├── Avatar.jsx
+│   │   │   ├── CreatePost.jsx
 │   │   │   ├── Navbar.jsx
 │   │   │   └── PostCard.jsx
 │   │   │
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx
+│   │   │   └── SocketContext.jsx
+│   │   │
 │   │   ├── pages/
+│   │   │   ├── Chat.jsx
 │   │   │   ├── Home.jsx
 │   │   │   ├── Login.jsx
 │   │   │   ├── Profile.jsx
-│   │   │   └── Register.jsx
+│   │   │   ├── Register.jsx
+│   │   │   └── Search.jsx
 │   │   │
+│   │   ├── utils/
+│   │   │   └── timeAgo.js
+│   │   │
+│   │   ├── api.js
 │   │   ├── App.css
 │   │   ├── App.jsx
 │   │   ├── index.css
@@ -91,21 +115,33 @@ social-media-app/
 │   │
 │   ├── controllers/
 │   │   ├── authController.js
+│   │   ├── messageController.js
 │   │   ├── postController.js
 │   │   └── userController.js
 │   │
 │   ├── middleware/
-│   │   └── authMiddleware.js
+│   │   ├── authMiddleware.js
+│   │   └── uploadMiddleware.js
 │   │
 │   ├── models/
+│   │   ├── Message.js
 │   │   ├── Post.js
 │   │   └── User.js
 │   │
 │   ├── routes/
 │   │   ├── authRoutes.js
+│   │   ├── messageRoutes.js
 │   │   ├── postRoutes.js
 │   │   └── userRoutes.js
 │   │
+│   ├── uploads/
+│   │
+│   ├── utils/
+│   │   ├── asyncHandler.js
+│   │   ├── deleteFile.js
+│   │   └── sanitizeUser.js
+│   │
+│   ├── .env.example
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── server.js

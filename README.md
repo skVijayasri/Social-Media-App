@@ -65,7 +65,7 @@ A full-stack social media web application built using React.js, Node.js, Express
 * Render (backend hosting)
 
 ## Project Structure
-
+```
 social-media-app/
 │
 ├── frontend/
@@ -148,3 +148,4 @@ social-media-app/
 │   └── .gitignore
 │
 └── .gitignore
+```
